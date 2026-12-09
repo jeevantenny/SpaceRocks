@@ -1,11 +1,18 @@
-import sys
 import os
+import sys
 import debug
 
-os.add_dll_directory(os.getcwd())
+match sys.platform:
+    case "win32":
+        os.add_dll_directory(os.getcwd())
+    case "win64":
+        os.add_dll_directory(os.getcwd())
+    case "linux":
+        os.environ["LD_LIBRARY_PATH"] = os.getcwd()
 
 from steamworks import STEAMWORKS, SteamNotRunningException
 from src import glb
+
 
 if __name__ == "__main__":
     glb.steamworks = STEAMWORKS()
