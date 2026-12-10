@@ -29,15 +29,15 @@ class Particle(ObjectVelocity, ObjectAnimation):
         return partial(cls, texture_map_path, draw_layer=draw_layer, persistent=persistent)
 
     def __init__(
-            self,
-            texture_map_path: str,
-            position: pg.typing.Point,
-            velocity: pg.typing.Point,
-            lifetime: int,
-            angular_vel=0,
-            draw_layer=0,
-            persistent=False
-        ):
+        self,
+        texture_map_path: str,
+        position: pg.typing.Point,
+        velocity: pg.typing.Point,
+        lifetime: int,
+        angular_vel=0,
+        draw_layer=0,
+        persistent=False
+    ):
 
         super().__init__(
             position=position,
@@ -55,7 +55,6 @@ class Particle(ObjectVelocity, ObjectAnimation):
         if not persistent:
             self.progress_save_key = None
 
-    
     def __init_from_data__(self, object_data):
         self.__init__(
             object_data["texture_map_path"],
@@ -67,7 +66,6 @@ class Particle(ObjectVelocity, ObjectAnimation):
             True
         )
         self._advance_animation(object_data["time_elapsed"])
-    
 
     def get_data(self):
         data = super().get_data()
@@ -82,13 +80,9 @@ class Particle(ObjectVelocity, ObjectAnimation):
         })
         return data
 
-
     def update(self):
         super().update()
         self.__lifetime.update()
-    
-
-
 
 
 class Emitter:
@@ -100,7 +94,7 @@ class Emitter:
             speed: int | tuple[int, int],
             lifetime: int | tuple[int, int],
             rotation: int | tuple[int, int] = 0
-            ):
+    ):
         self.__particle_factory = particle_factory
         self.__object_group = object_group
         self.__spawn_interval = Timer(spawn_interval)
@@ -115,7 +109,6 @@ class Emitter:
             self.__spawn_particle(origin, velocity_offset)
             self.__spawn_interval.restart()
 
-
     def __spawn_particle(self, origin: pg.typing.Point, velocity_offset: pg.typing.Point) -> None:
         velocity = pg.Vector2(0, self.__get_speed())
         velocity.rotate_ip(random.randint(0, 356))
@@ -127,28 +120,24 @@ class Emitter:
             self.__get_rotation()
         )
         self.__object_group.add(particle)
-    
 
     def __get_speed(self) -> int:
         if isinstance(self.__speed, int):
             return self.__speed
         else:
             return random.randint(*self.__speed)
-    
+
     def __get_lifetime(self) -> int:
         if isinstance(self.__lifetime, int):
             return self.__lifetime
         else:
             return random.randint(*self.__lifetime)
-    
+
     def __get_rotation(self) -> int:
         if isinstance(self.__rotation, int):
             return self.__rotation
         else:
             return random.randint(*self.__rotation)
-
-
-
 
 
 class ShipSmoke(Particle):
@@ -166,12 +155,9 @@ class ShipSmoke(Particle):
         )
 
 
-
-
-
 class Shockwave(ObjectTexture):
-    _layer=-5
-    ignore_camera_rotation=True
+    _layer = -5
+    ignore_camera_rotation = True
 
     def __init__(
             self,
@@ -180,8 +166,8 @@ class Shockwave(ObjectTexture):
             duration=8,
             color_a: pg.typing.ColorLike = "#eedd88",
             color_b: pg.typing.ColorLike = "#bbaa00"
-            ):
-    
+    ):
+
         super().__init__(position=position, texture=None)
         self.__radius = radius
         self.__color_a = color_a
@@ -191,35 +177,27 @@ class Shockwave(ObjectTexture):
 
     def update(self):
         self.__timer.update()
-    
+
     def draw(self, surface, lerp_amount=0, offset=(0, 0), rotation=0):
         radius = self.__radius*(1-((self.__timer.countdown-lerp_amount)/self.__timer.duration)**3)
         width = int(self.__line_thickness - self.__timer.completion_amount*self.__line_thickness) + 1
-        pg.draw.circle(surface,self.__color_b, self.position+offset, radius+3, width)
-        pg.draw.circle(surface,self.__color_a, self.position+offset, radius, width)
-
-
-
-
-
-
+        pg.draw.circle(surface, self.__color_b, self.position+offset, radius+3, width)
+        pg.draw.circle(surface, self.__color_a, self.position+offset, radius, width)
 
 
 class DisplayText(ObjectTexture):
     "Shows how many points were obtained from destroying an asteroid."
     _layer = 5
-    ignore_camera_rotation=True
+    ignore_camera_rotation = True
 
     def __init__(self, position: pg.typing.Point, text_surface: pg.Surface, y_offset=0):
         super().__init__(
             position=position,
             texture=text_surface
         )
-        
+
         self.__lifetime = 12
         self.__y_offset = y_offset
-
-
 
     def update(self):
         super().update()
@@ -227,7 +205,7 @@ class DisplayText(ObjectTexture):
         self.__lifetime -= 1
         if self.__lifetime == 0:
             self.kill()
-        
+
         self.position.y -= sin(self.__lifetime*pi/12)*2
 
     def _get_blit_pos(self, offset, lerp_amount=0):

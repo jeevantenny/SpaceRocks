@@ -17,9 +17,6 @@ from .projectiles import PlayerBullet, Laser
 from .particles import Particle, Emitter
 
 
-
-
-
 class PowerUp(HasSoundQueue):
     "Gives the player's spaceship additional abilities that they can either be offensive or defensive."
 
@@ -40,7 +37,7 @@ class PowerUp(HasSoundQueue):
     @classmethod
     def get_name(cls) -> str:
         return cls.__name__
-    
+
     @classmethod
     def get_display_name(cls) -> str:
         """
@@ -56,7 +53,6 @@ class PowerUp(HasSoundQueue):
     @classmethod
     def get_usage_instr(cls) -> str | None:
         return cls._usage_instr
-    
 
     def get_data(self) -> tuple:
         return ()
@@ -79,29 +75,20 @@ class PowerUp(HasSoundQueue):
     def draw_ship(self, spaceship: PlayerShip) -> bool:
         return True
 
-    
     def on_kill(self, spaceship: PlayerShip) -> bool:
         return True
-    
+
     def on_shoot(self, spaceship: PlayerShip) -> bool:
         return True
-    
+
     def on_thrust(self, spaceship: PlayerShip) -> bool:
         return True
-    
+
     def on_turn(self, spaceship: PlayerShip, direction: Literal[-1, 1]) -> bool:
         return True
 
     def do_collision(self, spaceship: PlayerShip) -> bool:
         return True
-
-
-
-
-
-
-
-
 
 
 class PowerUpGroup(HasSoundQueue):
@@ -114,13 +101,12 @@ class PowerUpGroup(HasSoundQueue):
     def userinput(self, inputs: InputInterpreter) -> None:
         for powerup in self.__container:
             powerup.userinput(inputs)
-    
+
     def update(self, spaceship: PlayerShip) -> None:
         for powerup in self.__container.copy():
             powerup.update(spaceship)
             self._join_sound_queue(powerup.clear_sound_queue())
 
-    
     def draw(self, spaceship: PlayerShip, surface: pg.Surface, lerp_amount=0.0, offset: pg.typing.Point = (0, 0)):
         if not spaceship.alive():
             return
@@ -137,7 +123,6 @@ class PowerUpGroup(HasSoundQueue):
                 return False
         return True
 
-
     def on_kill(self, spaceship: PlayerShip) -> bool:
         """Run when kill method is called on PlayerShip
 
@@ -147,10 +132,10 @@ class PowerUpGroup(HasSoundQueue):
             if not powerup.on_kill(spaceship):
                 return False
         return True
-    
+
     def on_shoot(self, spaceship: PlayerShip) -> bool:
         """Run when shoot method is called on PlayerShip
-        
+
         Returns True if the shoot should continue, False if it should be cancelled.
         """
         for powerup in self:
@@ -160,35 +145,33 @@ class PowerUpGroup(HasSoundQueue):
 
     def on_thrust(self, spaceship: PlayerShip) -> bool:
         """Run when _thrust method is called on PlayerShip
-        
+
         Returns True if the thrust should continue, False if it should be cancelled.
         """
         for powerup in self:
             if not powerup.on_thrust(spaceship):
                 return False
         return True
-    
+
     def on_turn(self, spaceship: PlayerShip, direction: Literal[-1, 1]) -> bool:
         """Run when _turn method is called on PlayerShip
-        
+
         Returns True if the turn should continue, False if it should be cancelled.
         """
         for powerup in self:
             if not powerup.on_turn(spaceship, direction):
                 return False
         return True
-    
+
     def do_collision(self, spaceship: PlayerShip) -> bool:
         """Run when do_collision method is called on PlayerShip
-        
+
         Returns True if the collision should continue, False if it should be cancelled.
         """
         for powerup in self:
             if not powerup.do_collision(spaceship):
                 return False
         return True
-
-
 
     def add(self, powerup: PowerUp) -> None:
         for i, p in enumerate(self):
@@ -203,22 +186,20 @@ class PowerUpGroup(HasSoundQueue):
             self.add(PowerUp.powerup_list[powerup_name]())
         except KeyError:
             raise ValueError(F"Invalid powerup '{powerup_name}'")
-        
 
     def remove(self, powerup: PowerUp) -> None:
         self.__container.remove(powerup)
 
-        
     def includes(self, powerup_name: str) -> bool:
         try:
             powerup_type = PowerUp.powerup_list[powerup_name]
         except KeyboardInterrupt:
             raise ValueError(F"Invalid powerup '{powerup_name}'")
-        
+
         for powerup in self:
             if isinstance(powerup, powerup_type):
                 return True
-        
+
         return False
 
     def clear(self) -> None:
@@ -226,19 +207,14 @@ class PowerUpGroup(HasSoundQueue):
 
     def __iter__(self) -> Iterator[PowerUp]:
         return iter(self.__container)
-    
-    
+
     def __len__(self):
         return len(self.__container)
 
 
-
-
-
-
 class PowerupCollectable(ObjectTexture, ObjectHitbox, ObjectVelocity):
-    ignore_camera_rotation=True
-    progress_save_key="powerup_collectable"
+    ignore_camera_rotation = True
+    progress_save_key = "powerup_collectable"
     _layer = -1
 
     def __init__(
@@ -246,7 +222,7 @@ class PowerupCollectable(ObjectTexture, ObjectHitbox, ObjectVelocity):
             position: pg.typing.Point,
             velocity: pg.typing.Point,
             powerup_name: str
-            ):
+    ):
 
         powerup_type = PowerUp.powerup_list[powerup_name]
         texture = assets.load_texture_map("powerups")[powerup_type.texture_key]
@@ -266,21 +242,18 @@ class PowerupCollectable(ObjectTexture, ObjectHitbox, ObjectVelocity):
         if not powerup_type.collectable_despawn:
             self.can_despawn = False
 
-
     def __init_from_data__(self, object_data):
         self.__init__(object_data["position"], object_data["velocity"], object_data["powerup"])
         self.set_angular_vel(object_data["angular_vel"])
         self.__texture.set_effect("main")
 
-
     @property
     def powerup_name(self) -> str:
         return self.__powerup_name
-    
+
     @property
     def powerup_type(self) -> type[PowerUp]:
         return PowerUp.powerup_list[self.__powerup_name]
-
 
     def get_data(self):
         data = super().get_data()
@@ -292,7 +265,6 @@ class PowerupCollectable(ObjectTexture, ObjectHitbox, ObjectVelocity):
         })
 
         return data
-
 
     def update(self):
         super().update()
@@ -306,12 +278,11 @@ class PowerupCollectable(ObjectTexture, ObjectHitbox, ObjectVelocity):
 
         elif not self.__player_ship.health:
             self.__player_ship = None
-        
+
         elif self.rect.colliderect(self.__player_ship.rect):
             self.__player_ship.acquire_powerup(self.__powerup_name)
             self.host_state.powerup_info(self)
             self.kill()
-        
 
         if self.__emitter is None:
             if self.primary_group is not None:
@@ -319,21 +290,12 @@ class PowerupCollectable(ObjectTexture, ObjectHitbox, ObjectVelocity):
         else:
             self.__emitter.emit(self.position)
 
-    
     def _get_blit_texture(self, lerp_amount=0, rotation=0):
         return self.__texture.render(lerp_amount)
-    
 
     def __set_emitter(self) -> None:
         particle_factory = Particle.get_factory("smoke", -2, True)
         self.__emitter = Emitter(particle_factory, self.primary_group, 0, [1, 4], [12, 18])
-        
-
-
-
-
-
-
 
 
 class Shield(PowerUp):
@@ -341,6 +303,7 @@ class Shield(PowerUp):
     texture_key = "shield"
     colors = ("#4488ff", "#004444")
     _powerup_info = "Protects the ship from one lethal attack"
+
     def __init__(self, shield_on=False):
         super().__init__()
         self.__used = False
@@ -355,18 +318,14 @@ class Shield(PowerUp):
     def get_data(self):
         return (True,)
 
-    
     def indicator_slider_amount(self):
         return not self.__used or 1-self.__use_timer.completion_amount
-
-
 
     def update(self, spaceship):
         self.__shield_anim.update()
         self.__use_timer.update()
         if self.__used and self.__use_timer.complete:
             spaceship.remove_powerup(self)
-    
 
     def on_kill(self, spaceship):
         for obj in spaceship.overlapping_objects():
@@ -388,26 +347,20 @@ class Shield(PowerUp):
             spaceship.host_state.slowmo_effect(3),
             spaceship.host_state.camera_shake(0.5, 3)
         ), 4)
-        
+
         self._queue_sound("entity.asteroid.small_explode", 0.5)
         controller_rumble("small_pulse", 0.8)
         return False
 
-
-    def draw(self, spaceship, surface, lerp_amount=0, offset = (0, 0)):
+    def draw(self, spaceship, surface, lerp_amount=0, offset=(0, 0)):
         blit_texture = pg.transform.rotate(
             self.__shield_anim.get_frame(self.__texture_map),
             -spaceship.get_lerp_rotation(lerp_amount))
         surface.blit(blit_texture,
                      spaceship.get_lerp_pos(lerp_amount) + offset - pg.Vector2(blit_texture.size)*0.5)
-        
+
     def on_turn(self, spaceship, direction):
         return not self.__used
-
-
-
-
-
 
 
 class TripleShot(PowerUp):
@@ -425,7 +378,7 @@ class TripleShot(PowerUp):
 
     def get_data(self):
         return (self.__rounds,)
-    
+
     def indicator_slider_amount(self):
         return self.__rounds/self.__max_rounds
 
@@ -442,9 +395,8 @@ class TripleShot(PowerUp):
         self.__rounds -= 1
         if self.__rounds <= 0:
             spaceship.remove_powerup(self)
-        
+
         return False
-    
 
     def __spawn_bullet(self, spaceship: PlayerShip, direction: pg.Vector2) -> None:
         spaceship.primary_group.add(PlayerBullet(
@@ -453,13 +405,6 @@ class TripleShot(PowerUp):
             spaceship.get_velocity(),
             True
         ))
-
-
-
-
-
-
-
 
 
 class Dodge(PowerUp):
@@ -483,11 +428,9 @@ class Dodge(PowerUp):
         self.__dodge_duration = Timer(8, exec_after=self.__dodge_cooldown.start)
         self.__activate_dodge = False
 
-
-
     def get_data(self):
         return (self.__dodges, self.__dodge_cooldown.time_elapsed)
-    
+
     def indicator_slider_amount(self):
         return (self.__dodges/self.__max_dodges
                 + (self.__dodge_duration.countdown*0.125)**4 * 0.2)
@@ -504,7 +447,7 @@ class Dodge(PowerUp):
             self.__dodge_direction.x -= 1
         if inputs.check_input("right"):
             self.__dodge_direction.x += 1
-        
+
         if self.__dodge_cooldown.complete and inputs.check_input("powerup_use"):
             self.__dodge_interval.start()
             self.__activate_dodge = True
@@ -512,7 +455,6 @@ class Dodge(PowerUp):
         elif self.__dodge_direction and self.__dodge_interval.complete:
             self.__dodge_interval.start()
 
-    
     def update(self, spaceship):
         self.__dodge_cooldown.update()
         self.__dodge_interval.update()
@@ -536,28 +478,21 @@ class Dodge(PowerUp):
         if self.__dodge_duration.countdown:
             pg.draw.circle(surface, "#aa0055", spaceship.get_lerp_pos(lerp_amount)+offset, 20, 1)
 
-
     def on_thrust(self, spaceship) -> bool:
         return not self.__activate_dodge and self.__dodge_duration.complete
-    
+
     def on_turn(self, spaceship, direction):
         return not self.__activate_dodge and self.__dodge_duration.complete
-    
+
     def do_collision(self, spaceship):
         return self.__dodge_duration.complete
-    
+
     def draw_ship(self, spaceship):
         return self.__dodge_duration.complete
 
     def __reset_dodge(self) -> None:
         self.__dodge_direction.xy = (0, 0)
         self.__activate_dodge = False
-
-
-
-
-
-
 
 
 class SuperLaser(PowerUp):
@@ -590,14 +525,12 @@ class SuperLaser(PowerUp):
     def get_data(self):
         return (self.__laser is not None, self.__laser_timer.time_elapsed)
 
-
     def indicator_slider_amount(self):
         return self.__laser is None or 1-self.__laser_timer.completion_amount
 
     def userinput(self, inputs):
         self.__charging = inputs.check_input("shoot_hold") and inputs.check_input("powerup_use")
-        
-    
+
     def update(self, spaceship):
         self.__laser_timer.update()
         if self.__laser_from_save or self.__charge_timer.complete and not self.__charging:
@@ -628,14 +561,13 @@ class SuperLaser(PowerUp):
                 spaceship.set_turn_inertia(False)
                 spaceship.remove_powerup(self)
 
-
-    def draw(self, spaceship, surface, lerp_amount=0, offset = (0, 0)):
+    def draw(self, spaceship, surface, lerp_amount=0, offset=(0, 0)):
         if self.__charge_timer.complete:
             pg.draw.circle(surface, "purple", spaceship.get_lerp_pos(lerp_amount)+offset, 15, 1)
 
         if not (debug.Cheats.show_bounding_boxes and self.__charge_timer.complete):
             return
-        
+
         offset = pg.Vector2(offset)
         ship_rotation = spaceship.get_rotation()
         direction = pg.Vector2(0, -1).rotate(ship_rotation - self.__rotation_speed*(1-lerp_amount))
@@ -645,7 +577,6 @@ class SuperLaser(PowerUp):
 
         pg.draw.line(surface, "blue", start_pos+perp, end_pos+perp)
         pg.draw.line(surface, "blue", start_pos-perp, end_pos-perp)
-    
 
     def __fire_laser(self, spaceship: PlayerShip) -> None:
         if self.__laser_timer.complete:
@@ -661,10 +592,10 @@ class SuperLaser(PowerUp):
 
     def on_thrust(self, spaceship):
         return self.__laser_timer.complete
-    
+
     def on_shoot(self, spaceship):
         return not self.__charging and self.__laser_timer.complete
-    
+
     def on_turn(self, spaceship, direction):
         if self.__laser_timer.complete:
             return True
@@ -672,8 +603,6 @@ class SuperLaser(PowerUp):
             spaceship.set_angular_vel(direction*self.__rotation_speed)
             self.__turning = True
             return False
-
-
 
 
 class Hyperdrive(PowerUp):
@@ -690,24 +619,20 @@ class Hyperdrive(PowerUp):
         super().__init__()
         self.__timer = Timer(30).start()
         self.__timer.advance(hyper_drive_elapsed)
-    
+
     def get_data(self):
         return (self.__timer.time_elapsed,)
 
     def indicator_slider_amount(self):
         return self.__timer.completion_amount
-    
 
     def update(self, spaceship):
         if (spaceship.thrust
             and -80 < spaceship.get_rotation_vector().angle_to(spaceship.get_velocity()) < 80
-            and spaceship.get_velocity().magnitude_squared() > self.__drive_speed**2):
+                and spaceship.get_velocity().magnitude_squared() > self.__drive_speed**2):
             self.__timer.update()
             if self.__timer.complete:
                 spaceship.host_state.start_next_level()
                 spaceship.remove_powerup(self)
         else:
             self.__timer.advance(-1)
-            
-        
-

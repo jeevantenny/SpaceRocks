@@ -68,8 +68,8 @@ class PlayBossLevel(Play):
         self._draw_hud(surface)
 
     def debug_info(self):
-        return f"{super().debug_info()}\ncamera_rotation: {self._camera.get_rotation()},\
-                  camera_zoom: {self._camera.get_zoom()}, boss_health: {self.boss.health}"
+        return (f"{super().debug_info()}\ncamera_rotation: {self._camera.get_rotation()}, "
+                f"camera_zoom: {self._camera.get_zoom()}, boss_health: {self.boss.health}")
 
     def _update_game_objects(self):
         if self.boss.alive():

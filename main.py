@@ -9,7 +9,7 @@ if __name__ == "__main__":
     else:
         from src.game import GameEngine
         game = GameEngine()
-    
+
     from src import glb
     glb.game = game
     game.start()

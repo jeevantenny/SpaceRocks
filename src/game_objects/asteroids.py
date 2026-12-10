@@ -11,26 +11,21 @@ __all__ = [
 ]
 
 
-
-
-
-
 class Asteroid(Obstacle, ObjectAnimation):
     progress_save_key = "asteroid"
 
     __asteroid_data = load_json("data/asteroids")
     __asset_key = "asteroid"
-    __hitbox_padding = 10 # Used to increase the size of damage_rect relative to default hitbox
+    __hitbox_padding = 10  # Used to increase the size of damage_rect relative to default hitbox
 
     # Lower max speed for asteroids ensure that they are never to fast to dodge
     _max_speed = 20
-
 
     def __init__(self,
                  position: pg.typing.Point,
                  velocity: pg.typing.Point,
                  id: str):
-        
+
         self.__id = id
         self.__data: dict[str, str | int] = self.__asteroid_data[id]
 
@@ -54,8 +49,6 @@ class Asteroid(Obstacle, ObjectAnimation):
         self.accelerate(velocity)
         self.drop_powerup = self.__data.get("drop_powerup", False)
 
-
-
     def __init_from_data__(self, object_data):
         self.__init__(
             object_data["position"],
@@ -71,25 +64,21 @@ class Asteroid(Obstacle, ObjectAnimation):
         # save file and when the pause menu is showing.
         self._do_transition()
 
-
     @property
     def size(self) -> int:
         return self.__data["size_value"]
-    
+
     @property
     def subrock(self) -> str | None:
         return self.__data.get("subrock")
-    
+
     @property
     def __knockback_amount(self) -> float:
         return self.__data.get("knockback_amount", 1.0)
-    
+
     @property
     def __hitbox_size(self) -> tuple[int, int]:
         return self.__data["hitbox_size"], self.__data["hitbox_size"]
-
-
-
 
     def get_data(self):
         data = super().get_data()
@@ -100,16 +89,13 @@ class Asteroid(Obstacle, ObjectAnimation):
                      "health": self.health})
         return data
 
-    
     def update(self):
-        if self.health:  
+        if self.health:
             super().update()
         else:
             self._update_animations()
             if self.animations_complete:
                 self.force_kill()
-
-
 
     def damage(self, amount: int, knockback: pg.Vector2 | None = None) -> None:
         if knockback:
@@ -117,8 +103,6 @@ class Asteroid(Obstacle, ObjectAnimation):
         super().damage(amount)
         if self.has_health():
             self._queue_sound("entity.asteroid.small_explode")
-
-
 
     def kill(self, spawn_subrocks=True):
         self.set_health(0)
@@ -137,7 +121,6 @@ class Asteroid(Obstacle, ObjectAnimation):
         self.set_velocity((0, 0))
         self.set_angular_vel(0)
 
-
     def __spawn_subrock(self):
         positions = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
         positions = map(pg.Vector2, positions)
@@ -148,7 +131,3 @@ class Asteroid(Obstacle, ObjectAnimation):
             new_rock = Asteroid(self.position + pos*separation, self._velocity + pos*3, self.subrock)
             new_rock.set_velocity(self._velocity+pos)
             self.add_to_groups(new_rock)
-
-
-
-
