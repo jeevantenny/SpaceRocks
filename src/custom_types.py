@@ -9,8 +9,6 @@ from collections import defaultdict
 from abc import ABC, abstractmethod
 
 
-
-
 type TapKeys = defaultdict[int | str, bool]
 type HoldKeys = defaultdict[int, int]
 
@@ -29,7 +27,7 @@ class LazyDict[K, V](dict):
     def __init__(self, get_value: Callable[[K], V]):
         super().__init__()
         self.__get_value = get_value
-    
+
     def __missing__(self, key: K):
         surface = self.__get_value(key)
         self[key] = surface
@@ -38,22 +36,23 @@ class LazyDict[K, V](dict):
 
 class EngineInterface(ABC):
     __DEFAULT: int = 0
+
     @abstractmethod
     def get_fps(self) -> int:
         """Get the current framerate of the game"""
-        
+
     @abstractmethod
     def set_fps(self, fps=__DEFAULT) -> None:
         """Set the framerate of the game"""
-        
+
     @abstractmethod
     def get_tps(self) -> int:
         """Get the current tickrate of the game"""
-        
+
     @abstractmethod
     def set_tps(self, tps=__DEFAULT) -> int:
         """Set the current tickrate of the game (this affects how fast the game visually runs)"""
-    
+
     @abstractmethod
     def toggle_fullscreen(self) -> None:
         """Toggle game between windowed and fullscreen mode"""
@@ -76,15 +75,14 @@ class EngineInterface(ABC):
         """Return the scale of the game canvas"""
 
 
-
 class GameSound:
     def __init__(self, name: str, sounds: list[pg.Sound]):
         self.name = name
         self.__sounds = sounds
 
     def get_variations(self) -> int:
-        return len(self.__sounds)    
-    
+        return len(self.__sounds)
+
     def play(self, volume=1.0, loops=0) -> pg.Channel:
         if self.__sounds:
             sound = random.choice(self.__sounds)
@@ -92,8 +90,6 @@ class GameSound:
             return sound.play(loops)
         else:
             raise ValueError(f"No sounds available to play for '{self.name}'")
-        
-
 
 
 class GameMusic:
@@ -104,10 +100,10 @@ class GameMusic:
 
     def get_name(self) -> str:
         return self.__name
-    
+
     def get_prelude(self) -> str | None:
         return self.__prelude
-    
+
     def get_main_loop(self) -> str:
         return self.__main_loop
 
@@ -121,10 +117,6 @@ class GameMusic:
             pg.mixer_music.play(-1, start)
 
 
-
-
-
-
 class Timer:
     def __init__(self, duration_ticks: int, loop=False, exec_after: Callable[[], None] | None = None):
         self.__duration = duration_ticks
@@ -133,7 +125,7 @@ class Timer:
         self.__time_left = 0.0
         self.__prev_time = 0.0
         self.__run = False
-    
+
     @property
     def running(self) -> bool:
         return self.__run
@@ -145,26 +137,23 @@ class Timer:
     @property
     def countdown(self) -> float:
         return self.__sanitize_time(self.__time_left)
-    
+
     @property
     def time_elapsed(self) -> float:
         return self.__duration - self.countdown
-    
+
     @property
     def complete(self) -> bool:
         return self.__time_left <= 0.0
-    
+
     @property
     def completion_amount(self) -> float:
         return self.__duration and self.time_elapsed/self.__duration
-    
-
 
     def start(self) -> Self:
         self.__time_left = self.__prev_time = self.__duration
         self.__run = True
         return self
-    
 
     def restart(self) -> None:
         self.start()
@@ -191,10 +180,9 @@ class Timer:
             if not self.loop:
                 if self.__time_left <= 0:
                     self.__run = False
-            
+
             self.__time_left = self.__sanitize_time(self.__time_left)
             self.__prev_time = self.__time_left
-    
 
     def __sanitize_time(self, time: float) -> float:
         if time == 0 or self.__duration == 0:
@@ -204,13 +192,9 @@ class Timer:
         else:
             output = time % self.__duration
             return output or self.__duration
-    
 
-    
     def __repr__(self) -> str:
         return f"<{type(self).__name__}: {self.countdown}>"
-    
-
 
 
 class Stopwatch:
@@ -219,20 +203,17 @@ class Stopwatch:
         self.__running = False
         self.__callbacks: list[tuple[Callable[[], None], float]] = []
 
-
     @property
     def time_elapsed(self) -> float:
         return self.__time
-    
 
     def start(self) -> Self:
         self.__running = True
         return self
-    
+
     def restart(self) -> None:
         self.reset()
         self.start()
-    
 
     def reset(self) -> None:
         self.__time = 0.0
@@ -242,7 +223,7 @@ class Stopwatch:
 
     def advance(self, amount: float) -> None:
         self.__time += amount
-    
+
     def schedule_callback(self, callback: Callable[[], None], wait_ticks: float) -> None:
         call_time = self.__time + wait_ticks
         for i in range(len(self.__callbacks)):
@@ -257,8 +238,6 @@ class Stopwatch:
             self.__time += speed_multiplier
             while self.__callbacks and self.__callbacks[0][1] <= self.__time:
                 self.__callbacks.pop(0)[0]()
-    
-
 
 
 class LerpTracker:
@@ -266,6 +245,7 @@ class LerpTracker:
     Prevents interpolation stutters on interpolated objects that are
     caused by calling draw on the object without calling update.
     """
+
     def __init__(self):
         self.__prev_lerp = 0.0
 
@@ -279,8 +259,6 @@ class LerpTracker:
         else:
             self.__prev_lerp = lerp_amount
             return lerp_amount
-
-
 
 
 class Animation:
@@ -298,7 +276,6 @@ class Animation:
             self.__anim_time = Timer(self.duration, self.loop)
             self.__timeline = self.__convert_timeline(self.__anim_data["timeline"])
 
-
     @classmethod
     def load_from_dict(cls, anim_dict: dict[str, AnimData]) -> dict[str, Self]:
         "Creates `Animation` objects from animation data loaded from animation.json file."
@@ -306,60 +283,48 @@ class Animation:
             name: cls(name, anim_data)
             for name, anim_data in anim_dict["animations"].items()
         }
-            
-
 
     @property
     def duration(self) -> float:
         if self.__flipbook:
             raise AttributeError("Can't determine duration for flipbook animation.")
         return self.__anim_data["duration"]
-    
+
     @property
     def loop(self) -> bool:
         return self.__anim_data.get("loop", False)
-    
+
     @property
     def anim_speed_multiplier(self) -> float:
         return self.__anim_data.get("anim_speed_multiplier", 1.0)
-    
+
     @property
     def complete(self) -> bool:
         if self.__flipbook:
             return False
         else:
             return self.__anim_time.complete
-    
 
     @property
     def __frame_duration(self) -> float:
         if not self.__flipbook:
             raise AttributeError("Can't determine frame duration for animation.")
-        
-        return self.__anim_data["frame_duration"]
-    
 
+        return self.__anim_data["frame_duration"]
 
     def update(self):
         self.__anim_time.update(self.anim_speed_multiplier)
 
-
-
-
     def restart(self) -> None:
         self.__anim_time.restart()
-
 
     def advance(self, amount: float) -> None:
         "Advances the animation by a certain amount of time (in ticks)."
         self.__anim_time.advance(amount*self.anim_speed_multiplier)
 
-
     def skip_to_end(self) -> None:
         "Skips to last frame of animation."
         self.__anim_time.stop()
-
-
 
     def get_frame(self, texture_map: TextureMap, lerp_amount=0.0) -> pg.Surface:
         if self.__flipbook:
@@ -380,31 +345,19 @@ class Animation:
             if frame_name != "blank":
                 raise
             return pg.Surface((0, 0))
-        
-    
 
     def __get_frame_flipbook(self, texture_map: TextureMap, lerp_amount=0.0) -> pg.Surface:
         frame_time = (self.__anim_time.time_elapsed + self.anim_speed_multiplier*lerp_amount*(not self.complete))/self.__frame_duration
         frames = list(texture_map.values())
-        index = int(frame_time)%len(frames)
+        index = int(frame_time) % len(frames)
         return frames[index]
 
-    
     @staticmethod
     def __convert_timeline(timeline: dict[str, str]) -> dict[float, str]:
         return {float(key): value for key, value in timeline.items()}
-    
-
 
     def __repr__(self):
         return f"{type(self).__name__}('{self.name}')"
-
-    
-
-
-
-
-
 
 
 class AnimController:
@@ -413,14 +366,13 @@ class AnimController:
         self.__animations = animations
         self.set_state(self.__controller_data["starting_state"])
 
-
     @property
     def states(self) -> dict[str, dict]:
         return self.__controller_data["states"]
 
     @property
-    def current_state(self) ->  dict[str, Any]:
-        return self.states[self.__current_state_name]   
+    def current_state(self) -> dict[str, Any]:
+        return self.states[self.__current_state_name]
 
     @property
     def __current_animation_names(self) -> list[str]:
@@ -434,63 +386,49 @@ class AnimController:
     def animations_complete(self) -> bool:
         return all([anim.complete for anim in self.current_animations()])
 
-
-
     def update(self, animated_obj) -> None:
         self.do_transitions(animated_obj)
 
         for anim in self.current_animations():
             anim.update()
 
-
-    
     def get_frame(self, texture_map: TextureMap, lerp_amount=0.0) -> pg.Surface:
         frames = [anim.get_frame(texture_map, lerp_amount) for anim in self.current_animations()]
         if len(frames) == 1:
             return frames[0]
-        
+
         from src.file_processing import assets
         base_surface = assets.colorkey_surface((max(frames, key=lambda x: x.width).width, max(frames, key=lambda x: x.height).height))
 
         for frame in frames:
             base_surface.blit(frame, (base_surface.size-pg.Vector2(frame.size))*0.5)
-        
+
         return base_surface
-
-
 
     def restart_animations(self) -> None:
         for anim in self.current_animations():
             anim.restart()
-
 
     def advance_animations(self, amount: float) -> None:
         "Advances all animations in current state by a certain amount og time (in ticks)."
         for animation in self.current_animations():
             animation.advance(amount)
 
-    
-
     def skip_to_end(self) -> None:
         "Skips all animations in current state to the last frame."
         for animation in self.current_animations():
             animation.skip_to_end()
 
-
     def current_animations(self) -> Generator[Animation, Any, None]:
         for anim_name in self.__current_animation_names:
             yield self.__animations[anim_name]
 
-
     def set_state(self, name: str) -> None:
         if name not in self.states:
             raise ValueError(f"Invalid state name '{name}'")
-        
+
         self.__current_state_name = name
         self.restart_animations()
-
-        
-
 
     def do_transitions(self, obj) -> None:
         """
@@ -504,17 +442,11 @@ class AnimController:
                 self.do_transitions(obj)
                 break
 
-
-    
     def __test_condition(self, obj, condition: str) -> bool:
         try:
             return bool(eval(condition, None, locals()))
         except Exception as e:
             raise type(e)(f"transition condition '{condition}' for '{type(obj).__name__}'\n\t\t{e.args[0]}")
-    
-
-
-
 
 
 class LevelData(NamedTuple):
@@ -541,20 +473,17 @@ class LevelData(NamedTuple):
     next_level: str
     show_progress: bool
 
-
     @property
     def spawn_asteroids(self) -> bool:
         return self.asteroid_interval is not None and len(self.asteroid_spawn_weights[0]) > 0
-    
+
     @property
     def spawn_enemies(self) -> bool:
         return self.enemy_interval is not None and len(self.enemy_spawn_weights[0]) > 0
-    
+
     @property
     def spawn_powerups(self) -> bool:
         return self.powerup_interval is not None and len(self.powerup_spawn_weights[0]) > 0
-
-
 
 
 class SaveData(NamedTuple):

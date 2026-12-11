@@ -12,6 +12,7 @@ class DuplicateStateError(Exception):
 
 class SaveFileError(Exception):
     "Save file got corrupted."
+
     def __init__(self, *args):
         super().__init__(*args)
 
@@ -20,6 +21,7 @@ class LevelDataError(Exception):
     "Level data json file is missing required property."
     level_name: str
     missing_property: str
+
     def __init__(self, level_name: str, missing_property: str):
         self.level_name = level_name
         self.missing_property = missing_property

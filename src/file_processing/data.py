@@ -74,28 +74,28 @@ def load_level(name: str) -> LevelData:
 
     try:
         level_data_obj = LevelData(
-            level_name             = name,
-            base_color             = level_data.get("base_color", "#000000"),
-            parl_a                 = level_data.get("parl_a"),
-            parl_b                 = level_data.get("parl_b"),
-            background_palette     = level_data.get("background_palette"),
-            background_tint        = level_data.get("background_tint", "#4E6382"),
+            level_name=name,
+            base_color=level_data.get("base_color", "#000000"),
+            parl_a=level_data.get("parl_a"),
+            parl_b=level_data.get("parl_b"),
+            background_palette=level_data.get("background_palette"),
+            background_tint=level_data.get("background_tint", "#4E6382"),
 
-            asteroid_density       = tuple(level_data["asteroid_density"]),
-            asteroid_speed         = tuple(level_data["asteroid_speed"]),
-            asteroid_interval      = asteroid_interval,
-            asteroid_spawn_weights = asteroid_weights,
+            asteroid_density=tuple(level_data["asteroid_density"]),
+            asteroid_speed=tuple(level_data["asteroid_speed"]),
+            asteroid_interval=asteroid_interval,
+            asteroid_spawn_weights=asteroid_weights,
 
-            enemy_interval         = enemy_interval,
-            enemy_count            = level_data.get("enemy_count", 0),
-            enemy_spawn_weights    = enemy_weights,
+            enemy_interval=enemy_interval,
+            enemy_count=level_data.get("enemy_count", 0),
+            enemy_spawn_weights=enemy_weights,
 
-            powerup_interval       = powerup_interval,
-            powerup_spawn_weights  = powerup_weights,
+            powerup_interval=powerup_interval,
+            powerup_spawn_weights=powerup_weights,
 
-            score_range            = tuple(level_data["score_range"]),
-            next_level             = level_data["next_level"],
-            show_progress          = level_data.get("show_progress", True)
+            score_range=tuple(level_data["score_range"]),
+            next_level=level_data["next_level"],
+            show_progress=level_data.get("show_progress", True)
         )
     except KeyError as e:
         raise LevelDataError(name, e.args[0])

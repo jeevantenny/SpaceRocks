@@ -9,10 +9,9 @@ from src.file_processing import assets
 from . import font, render_status_bar
 
 
-
-
 class UIElement:
     _size = (20, 20)
+
     def __init__(self, label: str | None = None) -> None:
         self._label = label
 
@@ -31,10 +30,9 @@ class UIElement:
     def render(self) -> pg.Surface | None: ...
 
 
-
-
 class ElementList:
     __padding = 5
+
     def __init__(self, elements: Iterable[UIElement] | None = None, wrap_list=False):
         self.__container = list(elements)
         self.__current = 0
@@ -44,14 +42,14 @@ class ElementList:
     @property
     def current_index(self) -> int:
         return self.__current
+
     @current_index.setter
     def current_index(self, value: int) -> None:
         if self.__wrap_list:
-            self.__current = value%len(self.__container)
+            self.__current = value % len(self.__container)
         else:
             self.__current = pg.math.clamp(value, 0, len(self.__container)-1)
 
-    
     def userinput(self, inputs: InputInterpreter) -> None:
         if self.__container:
             if self.__scroll_interval.complete:
@@ -64,20 +62,15 @@ class ElementList:
 
             self.__container[self.current_index].userinput(inputs)
 
-
     def __increment_selector(self, amount: int) -> None:
         self.current_index += amount
         if isinstance(self.__container[self.current_index], UIPadding):
             self.current_index += sign(amount)
-            
-
-        
 
     def update(self) -> None:
         self.__scroll_interval.update()
         for element in self.__container:
             element.update()
-
 
     def draw(self, subsurface: pg.Surface) -> None:
         # subsurface.fill("blue")
@@ -85,7 +78,7 @@ class ElementList:
         for i, element in enumerate(self.__container):
             if i == self.current_index:
                 subsurface.fill("#550011", (0, y_offset-self.__padding*0.5, subsurface.width, element.size[1]+self.__padding))
-            
+
             if not isinstance(element, UIPadding):
                 position = (subsurface.width-element.size[0]-self.__padding, y_offset)
                 label = element.get_label()
@@ -99,32 +92,29 @@ class ElementList:
             y_offset += element.size[1] + self.__padding
 
 
-
-
 class UIPadding(UIElement):
     def __init__(self, padding_height: int):
         super().__init__(None)
         self.__padding_height = padding_height
-    
+
     @property
     def size(self) -> pg.typing.Point:
         return (0, self.__padding_height)
-    
+
     def render(self):
         raise NotImplementedError
 
 
-
-
 class Slider(UIElement):
     _size = (75, 12)
+
     def __init__(self,
                  label: str,
                  slider_range: tuple[int, int],
                  value: int,
                  step=1,
                  on_slide: Callable[[float], None] | None = None):
-        
+
         super().__init__(label)
         self.__min, self.__max = slider_range
         self.__step = step
@@ -138,7 +128,6 @@ class Slider(UIElement):
         else:
             raise ValueError(f"Starting value must be within slider_range {slider_range}, not {value}")
 
-
         texture_map = assets.load_texture_map("ui_elements")
         self.__base_texture = texture_map["slider_base"]
         self.__overlay_texture = texture_map["slider_overlay"]
@@ -147,26 +136,24 @@ class Slider(UIElement):
         self.__on_slide: Callable[[float], None] | None = None
         self.on_slide(on_slide)
 
-
     @property
     def size(self) -> pg.typing.Point:
         return self._size
-    
+
     @property
     def value(self) -> int:
         return self.__value
-    
+
     def get_label(self):
         return f"{self._label}: {self.__value}"
-    
+
     def slider_amount(self) -> float:
         "Returns how full the slider is from 0.0 to 1.0."
         return (self.__value-self.__min)*self.__inverse_of_range
-    
 
     def on_slide(self, func: Callable[[float], None] | None) -> None:
         self.__on_slide = func
-    
+
     def userinput(self, inputs):
         prev_value = self.__value
         if inputs.check_input("left"):
@@ -177,15 +164,13 @@ class Slider(UIElement):
 
         if prev_value != self.__value and self.__on_slide is not None:
             self.__on_slide(self.value)
-    
+
     def render(self) -> pg.Surface:
         output = render_status_bar(self.__base_texture, self.__overlay_texture, 0.1+self.slider_amount()*0.8)
         handle_pos = (2+(self._size[0]-16)*self.slider_amount(), 2)
         output.blit(self.__handle_texture, handle_pos)
         return output
-        
-    
-    
+
 
 class Toggle(UIElement):
     _size = (31, 13)
@@ -207,25 +192,22 @@ class Toggle(UIElement):
     @property
     def size(self) -> pg.typing.Point:
         return self._size
-    
+
     @property
     def on(self) -> bool:
         return self.__on
-    
 
     def on_toggle(self, func: Callable[[bool], None] | None) -> None:
         self.__on_toggle = func
 
-    
     def userinput(self, inputs):
         if (inputs.check_input("select")
             or (not self.__on and inputs.check_input("right"))
-            or (self.__on and inputs.check_input("left"))):
+                or (self.__on and inputs.check_input("left"))):
             self.__on = not self.__on
             if self.__on_toggle is not None:
                 self.__on_toggle(self.on)
-        
-    
+
     def update(self):
         self.__controller.update(self)
 
