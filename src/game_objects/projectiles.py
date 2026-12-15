@@ -10,8 +10,8 @@ from . import GameObject
 from .components import ObjectTexture, ObjectVelocity, ObjectHealth
 
 
-
 type CollisionLines = list[tuple[pg.Vector2, pg.Vector2]]
+
 
 def get_collision_lines(start_pos: pg.Vector2, direction: pg.Vector2, length: int, width: int, count=3) -> CollisionLines:
     """
@@ -39,16 +39,12 @@ def get_collision_lines(start_pos: pg.Vector2, direction: pg.Vector2, length: in
     return lines
 
 
-
 def rect_line_collision(rect: pg.typing.RectLike, lines: CollisionLines) -> bool:
     return any(map(rect.clipline, lines))
 
 
-
-
-
 class Projectile(ObjectTexture, ObjectVelocity):
-    _layer=8
+    _layer = 8
 
     _max_speed = 200
 
@@ -60,7 +56,7 @@ class Projectile(ObjectTexture, ObjectVelocity):
             width: int,
             lifetime: int,
             rotation=0
-            ):
+    ):
 
         super().__init__(
             position=position,
@@ -75,8 +71,6 @@ class Projectile(ObjectTexture, ObjectVelocity):
         self._distance_traveled = 0.0
         self._lifetime = lifetime
 
-
-
     def update(self):
         super().update()
         self._distance_traveled += self.__speed
@@ -89,13 +83,10 @@ class Projectile(ObjectTexture, ObjectVelocity):
             hit = self._assess_collision(obj) or hit
         if hit:
             self.kill()
-        
+
         self._lifetime -= 1
         if self._lifetime <= 0:
             self.kill()
-
-            
-        
 
     def draw(self, surface, lerp_amount=0, offset=(0, 0), rotation=0):
         super().draw(surface, lerp_amount, offset, rotation)
@@ -103,11 +94,9 @@ class Projectile(ObjectTexture, ObjectVelocity):
         if debug.Cheats.show_bounding_boxes:
             for line in self.__get_collision_lines(offset):
                 pg.draw.line(surface, "blue", *line)
-    
-    
+
     def __collision_line_length(self) -> float:
         return pg.math.clamp(self._distance_traveled-30, 1, self.__speed*2)
-
 
     def __get_collision_lines(self, offset: pg.typing.Point = (0, 0)) -> CollisionLines:
         return get_collision_lines(
@@ -116,10 +105,9 @@ class Projectile(ObjectTexture, ObjectVelocity):
             self.__collision_line_length(),
             self.__width
         )
-    
+
     def _collides_with(self, rect: pg.typing.RectLike) -> bool:
         return rect_line_collision(rect, self.__get_collision_lines())
-    
 
     def _assess_collision(self, obj: GameObject) -> bool:
         """
@@ -128,11 +116,6 @@ class Projectile(ObjectTexture, ObjectVelocity):
         frame.
         """
         return False
-
-    
-
-    
-
 
 
 class PlayerBullet(Projectile):
@@ -146,7 +129,7 @@ class PlayerBullet(Projectile):
                  direction: pg.typing.Point,
                  shooter_vel: pg.typing.Point,
                  alt_texture=False):
-        
+
         self.__alt_texture = alt_texture
         if alt_texture:
             texture = assets.load_texture_map("particles")["player_bullet_2"]
@@ -162,8 +145,6 @@ class PlayerBullet(Projectile):
             -pg.Vector2(direction).angle_to((0, -1))
         )
 
-
-    
     def __init_from_data__(self, object_data):
         self.__alt_texture = object_data["alt_texture"]
         if self.__alt_texture:
@@ -181,8 +162,6 @@ class PlayerBullet(Projectile):
         )
         self._distance_traveled = object_data["distance_traveled"]
 
-
-    
     def get_data(self):
         data = super().get_data()
         data.update({"position": tuple(self.position),
@@ -193,7 +172,6 @@ class PlayerBullet(Projectile):
                      "alt_texture": self.__alt_texture})
         return data
 
-
     def _assess_collision(self, obj):
         from .asteroids import Obstacle, Asteroid
         if isinstance(obj, Obstacle) and obj.has_health() and self._collides_with(obj.rect):
@@ -201,30 +179,25 @@ class PlayerBullet(Projectile):
                 obj.damage(1, self._velocity*0.1/obj.size)
             else:
                 obj.damage(1)
-                
+
             self.host_state.player_damage_obstacle(obj)
             self.host_state.increment_point_combo()
             return True
 
         else:
             return False
-    
 
     def kill(self):
         if not self._lifetime:
             self.host_state.reset_point_combo()
         super().kill()
-    
-
-
-
-
 
 
 class Laser(ObjectTexture):
     "A beam like weapon that has no range limit."
 
-    can_despawn=False
+    can_despawn = False
+
     def __init__(
             self,
             anchor_object: ObjectTexture,
@@ -234,7 +207,7 @@ class Laser(ObjectTexture):
             duration=3,
             damage_types: tuple[ObjectHealth, ...] = (),
             on_damage: Callable[[GameObject], None] = None
-            ):
+    ):
 
         super().__init__(position=anchor_object.position, texture=None)
 
@@ -257,10 +230,8 @@ class Laser(ObjectTexture):
         self.__damage_types = damage_types
         self.__on_damage = on_damage
 
-
     def is_firing(self) -> bool:
         return self.alive() and self.__damage_duration.countdown > 0
-
 
     def update(self):
         self.__despawn_timer.update()
@@ -271,7 +242,6 @@ class Laser(ObjectTexture):
         if not self.is_firing():
             return
 
-
         self.set_position(self.__anchor_object.position)
         self.set_rotation(self.__anchor_object.get_rotation())
         collision_lines = self._get_collision_lines(self.position, self.get_rotation_vector())
@@ -281,8 +251,6 @@ class Laser(ObjectTexture):
                     obj.damage(self.__damage)
                     if self.__on_damage is not None:
                         self.__on_damage(obj)
-        
-
 
     def draw(self, surface, lerp_amount=0, offset=(0, 0), rotation=0) -> None:
         if self.is_firing():
@@ -301,7 +269,7 @@ class Laser(ObjectTexture):
                      (self.position + offset
                       + direction*(self.__anchor_offset+tail.height*0.5)
                       - pg.Vector2(rotated_tail.size)*0.5))
-    
+
         for i in range(1, 50):
             surface.blit(rotated_body,
                          (self.position + offset
@@ -312,21 +280,12 @@ class Laser(ObjectTexture):
             for line in self._get_collision_lines(self.position, direction):
                 pg.draw.line(surface, "green", pg.Vector2(line[0])+offset, pg.Vector2(line[1])+offset)
 
-
-
     def kill(self):
         if self.__despawn_timer.complete:
             self.__despawn_timer.start()
 
-
-
     def _get_collision_lines(self, position: pg.Vector2, direction: pg.Vector2) -> None:
         return get_collision_lines(position+direction*self.__anchor_offset, direction, 300, self.__width, 4)
-
-
-
-
-
 
 
 class EnemyBullet(Projectile):
@@ -344,7 +303,6 @@ class EnemyBullet(Projectile):
             -direction.angle_to((0, -1))
         )
 
-    
     def _assess_collision(self, obj):
         from .spaceship import PlayerShip
         from .asteroids import Asteroid

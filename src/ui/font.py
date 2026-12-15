@@ -3,8 +3,6 @@
 from .font_types import Font, IconFont, TextureFont
 
 
-
-
 large_font = Font("assets/fonts/upheavtt.ttf", 20, 2)
 small_font = Font("assets/fonts/Tiny5-Regular.ttf", 8, 1)
 icon_font = IconFont(8, 1)

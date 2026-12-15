@@ -6,7 +6,6 @@ from src.game_objects.powerups import PowerUp, PowerUpGroup
 
 from . import font, effects, render_status_bar
 from .elements import UIElement
-    
 
 
 class ProgressBar(UIElement):
@@ -17,11 +16,9 @@ class ProgressBar(UIElement):
         self.__base_texture = texture_map["progress_bar_base"]
         self.__overlay_texture = texture_map["progress_bar_overlay"]
 
-    
     def render(self, amount: float) -> pg.Surface:
         "Render progress bar for the given amount between 0 and 1."
         return render_status_bar(self.__base_texture, self.__overlay_texture, amount)
-    
 
 
 class LivesIndicator(UIElement):
@@ -38,7 +35,6 @@ class LivesIndicator(UIElement):
 
         self.__output_texture_size = (self.__texture_size*self.__max_lives + self.__padding*(self.__max_lives-1), self.__texture_size)
 
-
     def render(self, lives: int) -> pg.Surface:
         output = assets.colorkey_surface(self.__output_texture_size)
         for i in range(self.__max_lives):
@@ -48,10 +44,8 @@ class LivesIndicator(UIElement):
                 texture = self.__blank_texture
 
             output.blit(texture, (i*(self.__texture_size+self.__padding), 0))
-        
-        return output
-    
 
+        return output
 
 
 class PowerupList(UIElement):
@@ -66,15 +60,12 @@ class PowerupList(UIElement):
 
         self.__powerup_textures = assets.load_texture_map("powerups")
 
-
     @property
     def size(self):
         return (80, max(len(self.__powerups)*23 - 2, 1))
-    
 
     def update_powerup_group(self, powerup_group: PowerUpGroup) -> None:
         self.__powerups = powerup_group
-    
 
     def __render_powerup(self, powerup: PowerUp) -> pg.Surface:
         output = render_status_bar(self.__base_texture, self.__overlay_texture, powerup.indicator_slider_amount())
@@ -82,7 +73,6 @@ class PowerupList(UIElement):
         text = font.small_font.render(powerup.get_display_name(), color_a="#eedd88", color_b="#550011")
         output.blit(text, (21, 5))
         return output
-    
 
     def render(self) -> pg.Surface | None:
         if not self.__powerups:
@@ -92,8 +82,6 @@ class PowerupList(UIElement):
         for i, powerup in enumerate(self.__powerups):
             output.blit(self.__render_powerup(powerup), (0, i*23))
         return output
-    
-
 
 
 class HudMessage(UIElement):
@@ -103,10 +91,10 @@ class HudMessage(UIElement):
         self.__message_text: effects.AnimatedText | None = None
         self.__timer = Timer(1)
         self.__state = 0
-    
+
     def queue_message(self, message: str, duration=40) -> None:
         self.__message_queue.append((message, duration))
-    
+
     def update(self):
         match self.__state:
             case 0:
@@ -124,19 +112,17 @@ class HudMessage(UIElement):
             case 3:
                 if self.__message_text.animations_complete:
                     self.__state = 0
-        
+
         self.__timer.update()
         if self.__message_text is not None:
             self.__message_text.update()
-    
+
     def render(self):
         if self.__state == 0:
             return None
         elif self.__message_text is not None:
             return self.__message_text.render()
 
-
     def __set_message(self, message: str, duration: int) -> None:
         self.__message_text = effects.AnimatedText(message, "main_entrance_a", font.large_font)
         self.__timer = Timer(duration).start()
-        

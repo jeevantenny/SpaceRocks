@@ -13,13 +13,13 @@ from src.ui import font
 from src.states import StateStack, init_state
 
 
-
 class BasicEngine(EngineInterface):
     """
     A stripped down version of the game engine that does not use threading. Framerate will be
     the same as the tickrate. Can be used to test other parts of the game if the main engine
     does not work.
     """
+
     def __init__(self):
         try:
             pg.mixer.pre_init(channels=128, buffer=1024)
@@ -37,31 +37,30 @@ class BasicEngine(EngineInterface):
 
         self._run = True
         self._error = None
-    
+
     def get_fps(self):
         return self.__tickrate
-    
+
     def set_fps(self, fps=0):
         raise NotImplementedError("Cannot change FPS")
-    
+
     def get_tps(self):
         return self.__tickrate
-    
+
     def set_tps(self, tps=TICKRATE):
         self.__tickrate = tps
-    
+
     def toggle_fullscreen(self):
         raise NotImplementedError("Cannot toggle fullscreen")
-    
+
     def get_window_surface(self):
         return self._window_surface
-    
+
     def get_game_canvas(self):
         return self._game_canvas
-    
+
     def get_canvas_scale(self):
         return self.__canvas_scale
-
 
     def start(self) -> None:
         self._window = pg.Window(WINDOW_CAPTION, WINDOW_START_SIZE)
@@ -88,21 +87,20 @@ class BasicEngine(EngineInterface):
                 self.__clock.tick(self.__tickrate*debug.Cheats.game_speed)
         except KeyboardInterrupt:
             self._error = KeyboardInterrupt.__name__
-        
+
         except Exception as e:
             self._error = type(e).__name__
-        
+
         finally:
             self.__state_stack.quit()
             print(f"error: {self._error}")
 
-
     def _get_userinput(self) -> None:
         events = pg.event.get()
-        
+
         for event in events:
             if event.type == QUIT:
                 self._run = False
                 return
-        
+
         self._input_interpreter.keyboard_mouse.get_userinput(events)

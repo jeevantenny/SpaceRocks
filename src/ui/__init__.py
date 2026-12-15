@@ -7,7 +7,6 @@ from src.input_device import get_control_icon_name
 from src.file_processing import assets
 
 
-
 def load_icon(icon_name) -> pg.Surface:
     action_icon_name = get_control_icon_name(icon_name)
     if action_icon_name is not None:
@@ -21,11 +20,9 @@ def load_icon(icon_name) -> pg.Surface:
         raise ValueError(f"Invalid icon name '{icon_name}'")
 
 
-
 def blit_to_center(source: pg.Surface, dest: pg.Surface, offset: pg.typing.Point = (0, 0)):
     blit_bos = (pg.Vector2(dest.size)-source.size)*0.5 + offset
     dest.blit(source, blit_bos)
-
 
 
 def render_status_bar(base: pg.Surface, overlay: pg.Surface, amount: float):
@@ -38,5 +35,5 @@ def render_status_bar(base: pg.Surface, overlay: pg.Surface, amount: float):
         output.blit(overlay)
     elif amount != 0:
         output.blit(overlay.subsurface(0, 0, int(overlay.width*amount), overlay.height))
-    
+
     return output

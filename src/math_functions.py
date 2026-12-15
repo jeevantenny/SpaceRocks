@@ -2,9 +2,6 @@ import pygame as pg
 from typing import Literal
 
 
-
-
-
 def sign(value: int | float) -> Literal[-1, 0, 1]:
     "Return sign of number. Return zero if number is zero."
     if value == 0:
@@ -29,7 +26,7 @@ def unit_vector(vector: pg.Vector2) -> pg.Vector2:
     with no magnitude.
     """
     return vector.copy() and vector.normalize()
-    
+
 
 def format_angle[T: (int, float)](angle: T) -> T:
     "Ensures 0 <= angle < 360."
@@ -40,7 +37,6 @@ def format_angle[T: (int, float)](angle: T) -> T:
         angle += 360
 
     return angle
-
 
 
 def vector_direction(vector: pg.Vector2) -> float:

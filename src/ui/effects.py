@@ -6,12 +6,9 @@ from src.file_processing import assets
 from . import font
 
 
-
-
-
 class AnimatedTexture:
     "Uses the title_font to render text and apply an animations on it."
-    
+
     __effect_mask_colors = assets.load_json("assets/animated_texture_mask_colors")
 
     def __init__(self, texture: pg.Surface, texture_map_path: str, anim_path: str, effect_name: str) -> None:
@@ -21,21 +18,17 @@ class AnimatedTexture:
         self.__texture_map: LazyDict[str, pg.Surface] = LazyDict(self.__get_frame)
         self.set_effect(effect_name)
 
-
     @property
     def animations_complete(self) -> bool:
         return self.__animation.complete
 
-    
     def update(self):
         "Updates the animation for every game tick."
         self.__animation.update()
-    
 
     def render(self, lerp_amount=0.0) -> pg.Surface:
         "Gets the current frame of the animations."
         return self.__animation.get_frame(self.__texture_map, lerp_amount)
-    
 
     def get_effect_name(self) -> str:
         return self.__animation.name
@@ -45,13 +38,11 @@ class AnimatedTexture:
         self.__animation = Animation(effect_name, self.__anim_data[effect_name])
         self.__animation.restart()
 
-
     def __get_frame(self, key: str) -> pg.Surface:
         if key == "main":
             return self.__base
         effect_surface = self.__effect_texture_map[key]
         return self.__apply_masks(pg.transform.scale(effect_surface, self.__base.size), self.__base)
-    
 
     def __apply_masks(self, effect_surface: pg.Surface, title_surface: pg.Surface) -> None:
         output_surface = title_surface.copy()
@@ -64,8 +55,6 @@ class AnimatedTexture:
                 overlay_mask.to_surface(output_surface, setcolor=new_c, unsetcolor=None)
 
         return output_surface
-    
-
 
 
 class AnimatedText(AnimatedTexture):

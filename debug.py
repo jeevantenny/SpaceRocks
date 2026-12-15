@@ -1,11 +1,11 @@
 "Contains useful stuff for debugging."
-
 from functools import wraps
 from time import perf_counter
 from typing import Callable
 
 DEBUG_MODE = False
 PAUSE_ON_CRASH = False
+
 
 class Cheats():
     """

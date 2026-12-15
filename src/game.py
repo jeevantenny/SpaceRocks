@@ -20,12 +20,11 @@ from src.file_processing import assets, data
 from src.audio.soundfx import SoundFXManager
 
 
-
 class GameEngine(EngineInterface):
     """
     This engine uses two game loops that run on two threads. The main thread runs with the framerate of the game and
     handles window management, rendering and event handling. The second thread runs with the game's tickrate of 20
-    TPS and handles user-input processing and game logic. 
+    TPS and handles user-input processing and game logic.
     """
 
     def __init__(self) -> None:
@@ -40,8 +39,6 @@ class GameEngine(EngineInterface):
 
         self._setup = False
         self._setup_engine()
-
-
 
     def _setup_engine(self) -> None:
         "Called by the initializer to initialize the object."
@@ -72,16 +69,15 @@ class GameEngine(EngineInterface):
         self._setup = True
         self._error: str | None = None
 
-
     def get_fps(self) -> int:
         return self.__framerate
-    
+
     def set_fps(self, fps=FRAMERATE) -> None:
         self.__framerate = fps
 
     def get_tps(self) -> int:
         return self.__tick_rate
-    
+
     def set_tps(self, tps=TICKRATE) -> None:
         self.__tick_rate = tps
 
@@ -99,13 +95,11 @@ class GameEngine(EngineInterface):
             width = height*ratio
             self.__game_canvas = pg.Surface((width, height))
             self.__prev_window_size = self._window_surface.size
-        
+
         return self.__game_canvas
-    
+
     def get_canvas_scale(self) -> float:
         return self._window_surface.width/self.__game_canvas.width
-
-
 
     def find_controllers(self) -> None:
         "Looks for connected controllers and selects the first one."
@@ -118,7 +112,6 @@ class GameEngine(EngineInterface):
                 self._input_interpreter.controller = None
         else:
             self._input_interpreter.controller = None
-
 
     def __add_state_by_name(self, user_input: str) -> None:
         if not user_input:
@@ -135,14 +128,12 @@ class GameEngine(EngineInterface):
         except Exception as e:
             print(e)
 
-    
-
     def start(self) -> None:
         "Starts the game."
 
         if not self._setup:
             raise RuntimeError("Cannot start game because an exception has occurred during setup.")
-        
+
         self._run = True
         data.load_settings()
         self.__fullscreen = data.get_setting("open_fullscreen")
@@ -175,9 +166,6 @@ class GameEngine(EngineInterface):
     def quit(self) -> None:
         self._run = False
 
-
-
-
     def _game_process_loop(self) -> None:
         "Handles Window management, user-input and game logic."
         try:
@@ -194,8 +182,6 @@ class GameEngine(EngineInterface):
             if self.__thread_lock.locked():
                 self.__thread_lock.release()
             self.quit()
-            
-
 
     def _display_io_loop(self) -> None:
         "Handles IO and rendering to screen."
@@ -213,7 +199,6 @@ class GameEngine(EngineInterface):
                 self.__thread_lock.release()
             self.quit()
 
-
     def _process_events(self) -> None:
         self.__event_queue.extend(pg.event.get())
 
@@ -225,12 +210,11 @@ class GameEngine(EngineInterface):
                 self._window.set_windowed()
             self.__do_fullscreen_toggle = False
 
-
     def _get_userinput(self) -> None:
         "Record the user inputs for a game tick."
 
         current_events = self.__event_queue.copy()
-        
+
         for event in current_events:
             if event.type == QUIT:
                 self._run = False
@@ -238,21 +222,22 @@ class GameEngine(EngineInterface):
 
             elif event.type == JOYDEVICEADDED or event.type == JOYDEVICEREMOVED:
                 self.find_controllers()
-            
+
             self.__event_queue.remove(event)
 
         self._input_interpreter.get_userinput(current_events)
-
 
     def _userinput(self) -> None:
         "Processes user inputs recorded in a game tick."
 
         keyboard = self._input_interpreter.keyboard_mouse
 
-        if (keyboard.tap_keys[K_F11]
+        if (
+            keyboard.tap_keys[K_F11]
             and not keyboard.hold_keys[KMOD_CTRL]
             and not keyboard.hold_keys[KMOD_SHIFT]
-            and not keyboard.hold_keys[KMOD_ALT]):
+            and not keyboard.hold_keys[KMOD_ALT]
+        ):
             self.toggle_fullscreen()
 
         if debug.DEBUG_MODE and keyboard.hold_keys[KMOD_CTRL]:
@@ -264,8 +249,6 @@ class GameEngine(EngineInterface):
 
         self._state_stack.userinput(self._input_interpreter)
 
-
-
     def _update(self) -> None:
         "Updates game logic."
 
@@ -274,8 +257,6 @@ class GameEngine(EngineInterface):
             self._input_interpreter.controller.update()
 
         SoundFXManager.play_sound_queue(self._state_stack.clear_sound_queue())
-
-
 
     def _draw(self) -> None:
         "Renders game onto screen."
@@ -288,20 +269,18 @@ class GameEngine(EngineInterface):
 
             game_canvas = self.get_game_canvas()
             self._state_stack.draw(game_canvas, lerp_amount)
-            
+
             if data.get_setting("scale_blur"):
                 pg.transform.smoothscale(game_canvas, self._window_surface.size, self._window_surface)
             else:
                 pg.transform.scale(game_canvas, self._window_surface.size, self._window_surface)
 
-                    
         else:
             self._window_surface.fill("black")
 
         if debug.DEBUG_MODE:
             self.__show_debug_text()
             self.__show_stack_view()
-
 
     def __show_debug_text(self) -> None:
         blit_text = f"FPS: {self.__frame_clock.get_fps():.0f}, TPS: {self.__tick_clock.get_fps():.0f}, state: {self._state_stack.top()}"
@@ -313,7 +292,6 @@ class GameEngine(EngineInterface):
         self._window_surface.fill((100, 100, 100), (0, 0, *text_surface.size), BLEND_RGB_SUB)
         self._window_surface.blit(text_surface)
 
-    
     def __show_stack_view(self) -> None:
         text = "-- StateStack --"
         current_state = self._state_stack.top()
@@ -321,15 +299,10 @@ class GameEngine(EngineInterface):
         while current_state is not None:
             text += f"\n{current_state.name}"
             current_state = current_state.prev_state
-        
+
         text_surface = self._debug_font.render(text, False, "green")
         self._window_surface.fill((100, 100, 100), (0, self._window_surface.height-text_surface.height, *text_surface.size), BLEND_RGB_SUB)
         self._window_surface.blit(text_surface, (0, self._window_surface.height-text_surface.height))
-
-
-
-
-
 
     def _next_tick(self) -> None:
         if self.__thread_lock.locked():
@@ -339,8 +312,6 @@ class GameEngine(EngineInterface):
         current_time = perf_counter()
         self.__prev_tick = current_time
 
-
-
     def _next_frame(self) -> None:
         self._window.flip()
         if self.__thread_lock.locked():
@@ -349,23 +320,19 @@ class GameEngine(EngineInterface):
         self.__thread_lock.acquire(timeout=1.5)
         self.__prev_frame = perf_counter()
 
-
-
     def __constrained_window_size(self) -> tuple[int, int]:
         width, height = self._window_surface.size
         ratio = width/height
-        
+
         if ratio < WINDOW_RATIO_RANGE[0]:
             height = int(width/WINDOW_RATIO_RANGE[0])
         elif ratio > WINDOW_RATIO_RANGE[1]:
             width = height*WINDOW_RATIO_RANGE[1]
-        
+
         width = max(width, WINDOW_MINIUM_SIZE[0])
         height = max(height, WINDOW_MINIUM_SIZE[1])
-        
-        return width, height
-    
 
+        return width, height
 
     def _quit_sequence(self) -> None:
         "Saves any user data from states before closing application."
@@ -378,8 +345,8 @@ class GameEngine(EngineInterface):
         try:
             self._state_stack.quit()
             data.save_settings()
-        
-        except:
+
+        except BaseException:
             traceback.print_exc()
 
             misc.set_console_style(91, 1)
@@ -399,7 +366,6 @@ class GameEngine(EngineInterface):
 
             misc.bar_of_dashes()
             misc.set_console_style()
-
 
         finally:
             pg.quit()

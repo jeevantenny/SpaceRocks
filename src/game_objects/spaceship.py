@@ -11,17 +11,10 @@ from src.input_device import controller_rumble, InputInterpreter
 from src.ui import font
 
 
-
 from .components import ObjectAnimation, ObjectHitbox, ObjectCollision, Obstacle
 from .enemies import Enemy
 from .projectiles import PlayerBullet
 from .particles import ShipSmoke, DisplayText
-
-
-
-
-
-
 
 
 class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
@@ -31,7 +24,7 @@ class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
     __asset_key = "spaceship"
 
     def __init__(self, position):
-        
+
         super().__init__(
             position=position,
             hitbox_size=(8, 8),
@@ -48,17 +41,12 @@ class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
         self.__turn_direction: Literal[-1, 0, 1] = 0
         self.__turn_inertia = False
 
-
-
-    
     @property
     def thrust(self) -> bool:
         return self.__thrust
-    
 
     def set_turn_inertia(self, turn_inertia: bool) -> None:
         self.__turn_inertia = turn_inertia
-
 
     def __init_from_data__(self, object_data):
         self.__init__(object_data["position"])
@@ -68,20 +56,16 @@ class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
         self.set_velocity(object_data["velocity"])
         self.set_rotation(object_data["rotation"])
 
-
-
     def get_data(self):
         data = super().get_data()
         data.update({"position": tuple(self.position),
                      "velocity": tuple(self._velocity),
                      "rotation": self._rotation})
         return data
-    
 
     def userinput(self) -> None:
         self.__thrust = False
         self.__turn_direction = 0
-
 
     def update(self) -> None:
         if self.__thrust:
@@ -96,14 +80,12 @@ class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
                 self._angular_vel += 8*self.__turn_direction
         else:
             self._angular_vel = 0
-        
+
         super().update()
         if not self.health:
             if self.animations_complete:
                 self.force_kill()
             return
-
-
 
     def on_collide(self, collided_with):
         if isinstance(collided_with, Obstacle) and collided_with.health:
@@ -111,7 +93,6 @@ class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
             if isinstance(collided_with, Enemy):
                 collided_with.damage(1)
 
-    
     def kill(self):
         if self.health:
             self.__thrust = False
@@ -121,20 +102,15 @@ class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
 
         self.health = False
 
-
     def force_kill(self):
         self.health = False
         super().force_kill()
 
-
     def _thrust(self) -> None:
         self.__thrust = True
 
-
     def _turn(self, direction: Literal[-1, 1]) -> None:
         self.__turn_direction = sign(self.__turn_direction+direction)
-
-
 
     def _shoot(self) -> None:
         direction = self.get_rotation_vector()
@@ -144,23 +120,18 @@ class Spaceship(ObjectAnimation, ObjectHitbox, ObjectCollision):
             self.accelerate(-direction*0.5)
         self._queue_sound("entity.ship.shoot", 0.8)
 
-    
-
     def __release_smoke(self) -> None:
         for _ in range(5):
             direction = self.get_rotation_vector()
             velocity = direction.rotate(random.randint(-15, 15))*random.randint(-15, -3)+self._velocity
             position = self.position-direction*16+self._velocity
             self.primary_group.add(ShipSmoke(position, velocity))
-        
-
-
 
 
 class PlayerShip(Spaceship):
-    distance_based_sound=False
-    progress_save_key="player_spaceship"
-    can_despawn=False
+    distance_based_sound = False
+    progress_save_key = "player_spaceship"
+    can_despawn = False
 
     def __init__(self, position):
         super().__init__(position)
@@ -169,11 +140,9 @@ class PlayerShip(Spaceship):
         self.__invincibility_timer = Timer(0)
         self.__shoot_delay = Timer(2)
 
-    
     @property
     def invincible(self) -> bool:
         return not self.__invincibility_timer.complete
-
 
     def __init_from_data__(self, object_data):
         super().__init_from_data__(object_data)
@@ -188,18 +157,15 @@ class PlayerShip(Spaceship):
         self._skip_animation_to_end()
         self.invincibility_frames(object_data["invincibility"])
 
-
     def get_data(self):
         data = super().get_data()
         data.update({"powerups": [(powerup.get_name(), powerup.get_data()) for powerup in self.__powerups if powerup.save_powerup],
                      "invincibility": self.__invincibility_timer.countdown})
         return data
 
-
-
     def userinput(self, inputs: InputInterpreter):
         super().userinput()
-        if self.health and not inputs.keyboard_mouse.hold_keys[pg.KMOD_CTRL]:            
+        if self.health and not inputs.keyboard_mouse.hold_keys[pg.KMOD_CTRL]:
             if inputs.check_input("ship_forward"):
                 self._thrust()
 
@@ -208,14 +174,13 @@ class PlayerShip(Spaceship):
 
             if inputs.check_input("ship_right"):
                 self._turn(1)
-            
+
             if self.__shoot_delay.complete and inputs.check_input("shoot_hold") and self.alive():
                 self._shoot()
                 self.__shoot_delay.restart()
 
             self.__powerups.userinput(inputs)
 
-    
     def update(self):
         super().update()
         if not self.alive():
@@ -223,14 +188,12 @@ class PlayerShip(Spaceship):
         self.__powerups.update(self)
         self._join_sound_queue(self.__powerups.clear_sound_queue())
         self.__invincibility_timer.update()
-        self.__shoot_delay.update()    
-
+        self.__shoot_delay.update()
 
     def draw(self, surface, lerp_amount=0, offset=(0, 0), rotation=0):
         if self.__powerups.draw_ship(self):
             super().draw(surface, lerp_amount, offset, rotation)
         self.__powerups.draw(self, surface, lerp_amount, offset)
-
 
     def _thrust(self):
         if self.__powerups.on_thrust(self):
@@ -246,16 +209,12 @@ class PlayerShip(Spaceship):
             super()._shoot()
             controller_rumble("gun_fire")
 
-
     def do_collision(self):
         return super().do_collision() and not self.__powerups.do_collision(self)
 
-
-    
     def invincibility_frames(self, amount=30) -> None:
         self.__invincibility_timer.set_duration(amount)
         self.__invincibility_timer.start()
-
 
     def kill(self):
         if self.health and not self.invincible and self.__powerups.on_kill(self):
@@ -267,19 +226,15 @@ class PlayerShip(Spaceship):
                 controller_rumble("large_explosion_b", 0.9)
                 self.host_state.camera_shake(0.52)
 
-
     def has_powerup(self, powerup_name: str) -> None:
         return self.__powerups.includes(powerup_name)
-    
 
     def acquire_powerup(self, powerup_name: str) -> None:
         if not self.has_powerup(powerup_name):
             self.__powerups.add_by_name(powerup_name)
 
-
     def remove_powerup(self, powerup) -> None:
         self.__powerups.remove(powerup)
 
-    
     def get_powerup_group(self):
         return self.__powerups

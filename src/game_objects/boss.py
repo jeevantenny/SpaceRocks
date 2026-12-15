@@ -9,13 +9,9 @@ from .spaceship import PlayerShip
 from .projectiles import EnemyBullet
 
 
-
-
-
-
 class BossShip(Obstacle, ObjectTexture):
-    ignore_camera_rotation=True
-    can_despawn=False
+    ignore_camera_rotation = True
+    can_despawn = False
 
     _max_speed = 500
 
@@ -30,16 +26,14 @@ class BossShip(Obstacle, ObjectTexture):
             radius=size,
             hitbox_size=(size*1.65, size*1.65)
         )
-    
-        self.__timer = Timer(1)
-        self.__shoot_start_timer = Timer(30, True, self.shoot)#.start()
 
-    
+        self.__timer = Timer(1)
+        self.__shoot_start_timer = Timer(30, True, self.shoot)  # .start()
+
     def update(self):
         super().update()
         self.__timer.update()
         self.__shoot_start_timer.update()
-
 
     def shoot(self):
         direction = pg.Vector2(0, -1).rotate(random.randint(0, 19))
@@ -47,10 +41,6 @@ class BossShip(Obstacle, ObjectTexture):
         for _ in range(15):
             self.primary_group.add(EnemyBullet(self.position, direction, self._velocity))
             direction.rotate_ip(24)
-
-
-    
-
 
     def on_collide(self, collided_with):
         if isinstance(collided_with, PlayerShip) and collided_with.health:

@@ -11,9 +11,6 @@ from . import GameObject, ObjectGroup
 from .components import ObjectVelocity, ObjectTexture
 
 
-
-
-
 ALL = object()
 
 
@@ -21,7 +18,8 @@ class Camera:
     "Moves to target position and captures an area of the world every frame."
     __max_speed = 1000
     __snap_distance = 100000
-    __max_shake_offset=12
+    __max_shake_offset = 12
+
     def __init__(self, start_pos: pg.typing.Point, wander_radius=60):
         self._position = pg.Vector2(start_pos)
         self._velocity = pg.Vector2(0, 0)
@@ -36,9 +34,6 @@ class Camera:
         self.__shake_end_times: list[int] = []
         self._lerp_tracker = LerpTracker()
 
-
-
-    
     @property
     def position(self) -> pg.Vector2:
         return self._position.copy()
@@ -70,7 +65,6 @@ class Camera:
         self.__shake_intensities.clear()
         self.__shake_offset.xy = (0, 0)
 
-
     def update(self) -> None:
         "Updates position of camera for every game tick."
         self.__update_camera_shake()
@@ -86,7 +80,7 @@ class Camera:
             self.__trail_distance += 1
         else:
             self.__trail_distance -= 1
-        
+
         self.__trail_distance = pg.math.clamp(self.__trail_distance, 0, self.__wander_radius)
 
         if distance < 1 or distance > self.__snap_distance:
@@ -101,7 +95,6 @@ class Camera:
 
         self._position += self._velocity
         self._lerp_tracker.on_update()
-    
 
     def __update_camera_shake(self) -> None:
         if not self.__shake_intensities:
@@ -112,7 +105,7 @@ class Camera:
         self.__shake_offset.xy = (0, shake_offset)
         self.__shake_offset.rotate_ip(random.randint(1, 359))
         self.__shake_stopwatch.update()
-        
+
         i = 0
         while i < len(self.__shake_intensities):
             intensity = self.__shake_intensities[i]
@@ -125,7 +118,6 @@ class Camera:
                 self.__shake_intensities[i] -= 0.1
             i += 1
 
-
     def blit_position(self, lerp_amount: float) -> pg.Vector2:
         """Position of camera after taking interpolation into account and camera shake."""
         return self.position + self._velocity*lerp_amount + self.__shake_offset
@@ -136,16 +128,15 @@ class Camera:
         return rect
 
     def capture(self, output_surface: pg.Surface, entities: ObjectGroup, lerp_amount=0.0) -> None:
-            "Draws game objects relative to the camera and blit them to the output surface."
-            lerp_pos = self.blit_position(lerp_amount)
-            blit_offset = pg.Vector2(output_surface.size)*0.5 - lerp_pos
-    
-            entities.draw(output_surface, lerp_amount, blit_offset)
-            if debug.Cheats.show_bounding_boxes:
-                pg.draw.rect(output_surface, "red", (*blit_offset, *output_surface.size), 1)
-                blit_offset = pg.Vector2(output_surface.size)*0.5 - self._position
-                self._draw_crosshair(output_surface, self._target_pos+blit_offset)
+        "Draws game objects relative to the camera and blit them to the output surface."
+        lerp_pos = self.blit_position(lerp_amount)
+        blit_offset = pg.Vector2(output_surface.size)*0.5 - lerp_pos
 
+        entities.draw(output_surface, lerp_amount, blit_offset)
+        if debug.Cheats.show_bounding_boxes:
+            pg.draw.rect(output_surface, "red", (*blit_offset, *output_surface.size), 1)
+            blit_offset = pg.Vector2(output_surface.size)*0.5 - self._position
+            self._draw_crosshair(output_surface, self._target_pos+blit_offset)
 
     def _draw_crosshair(self, surface: pg.Surface, position: pg.typing.Point) -> None:
         pg.draw.line(surface, "black", position-(0, 4), position+(0, 4), 3)
@@ -154,14 +145,10 @@ class Camera:
         pg.draw.line(surface, "white", position-(3, 0), position+(3, 0))
 
 
-
-
-
-
-
 class RotoZoomCamera(Camera):
     __rotation_speed = 8
     __rotation_acceleration = 1
+
     def __init__(self, start_pos, wander_radius=60):
         super().__init__(start_pos, wander_radius)
         self.__rotation = 0
@@ -169,14 +156,13 @@ class RotoZoomCamera(Camera):
         self.__angular_vel = 0
         self.__zoom = 1.0
 
-
     def get_rotation(self) -> int:
         return self.__rotation
-    
+
     def get_lerp_rotation(self, lerp_amount: float) -> float:
         lerp_amount = self._lerp_tracker.get_lerp(lerp_amount)
         return format_angle(self.__rotation-self.__angular_vel*(1-lerp_amount))
-    
+
     def set_rotation(self, value: int) -> None:
         self.__rotation = format_angle(int(value))
 
@@ -185,22 +171,22 @@ class RotoZoomCamera(Camera):
 
     def set_angular_vel(self, value: int) -> None:
         self.__angular_vel = pg.math.clamp(value, -self.__rotation_speed, self.__rotation_speed)
-        
+
     def get_zoom(self) -> float:
         return self.__zoom
-    
+
     def set_zoom(self, zoom: float) -> None:
         if zoom < 0.5:
             raise ValueError("Camera zoom cannot be less than 0.5")
         self.__zoom = round(zoom, 2)
-    
+
     def rotate(self, amount: int) -> None:
         self.set_rotation(self.__rotation+amount)
 
     def reset_motion(self) -> None:
         super().reset_motion()
         self.set_angular_vel(0)
-    
+
     def update(self):
         super().update()
         difference = int(self.__target_rotation-self.__rotation)
@@ -214,42 +200,40 @@ class RotoZoomCamera(Camera):
         self.set_angular_vel(target_vel)
         self.rotate(self.__angular_vel)
 
-
-
     def capture(self, output_surface, entities, lerp_amount=0):
-            scaled_surface = assets.colorkey_surface(pg.Vector2(output_surface.size)*self.__zoom)
-            camera_lerp_pos = self.blit_position(lerp_amount)
-            camera_lerp_rotation = self.get_lerp_rotation(lerp_amount)
-            blit_offset = pg.Vector2(scaled_surface.size)*0.5 - camera_lerp_pos
-    
-            for entity in entities.get_draw_order():
-                if isinstance(entity, ObjectVelocity):
-                    entity_pos: pg.Vector2 = entity.get_lerp_pos(lerp_amount)
-                else:
-                    entity_pos = entity.position
-    
-                blit_pos = entity_pos - camera_lerp_pos
-                blit_pos.rotate_ip(-camera_lerp_rotation)
-                blit_pos += camera_lerp_pos - entity_pos + blit_offset
-                entity.draw(
-                    scaled_surface, lerp_amount, blit_pos,
-                    -camera_lerp_rotation if not entity.ignore_camera_rotation else 0)
-                
-            output_surface.blit(pg.transform.scale(scaled_surface, output_surface.size))
-    
-            if debug.Cheats.show_bounding_boxes:
-                crosshair_pos = (self.get_target()-self.position).rotate(-self.__rotation) + pg.Vector2(output_surface.size)*0.5
-                self._draw_crosshair(output_surface, crosshair_pos)
-    
+        scaled_surface = assets.colorkey_surface(pg.Vector2(output_surface.size)*self.__zoom)
+        camera_lerp_pos = self.blit_position(lerp_amount)
+        camera_lerp_rotation = self.get_lerp_rotation(lerp_amount)
+        blit_offset = pg.Vector2(scaled_surface.size)*0.5 - camera_lerp_pos
+
+        for entity in entities.get_draw_order():
+            if isinstance(entity, ObjectVelocity):
+                entity_pos: pg.Vector2 = entity.get_lerp_pos(lerp_amount)
+            else:
+                entity_pos = entity.position
+
+            blit_pos = entity_pos - camera_lerp_pos
+            blit_pos.rotate_ip(-camera_lerp_rotation)
+            blit_pos += camera_lerp_pos - entity_pos + blit_offset
+            entity.draw(
+                scaled_surface, lerp_amount, blit_pos,
+                -camera_lerp_rotation if not entity.ignore_camera_rotation else 0)
+
+        output_surface.blit(pg.transform.scale(scaled_surface, output_surface.size))
+
+        if debug.Cheats.show_bounding_boxes:
+            crosshair_pos = (self.get_target()-self.position).rotate(-self.__rotation) + \
+                pg.Vector2(output_surface.size)*0.5
+            self._draw_crosshair(output_surface, crosshair_pos)
 
 
 class ObjectTracker(ObjectTexture):
-    can_despawn=False
-    ignore_camera_rotation=True
-    progress_save_key="object_tracker"
+    can_despawn = False
+    ignore_camera_rotation = True
+    progress_save_key = "object_tracker"
 
-    __arrow_distance=200
-    __circle_distance=100
+    __arrow_distance = 200
+    __circle_distance = 100
 
     def __init__(self, track_object: GameObject):
         super().__init__(position=(0, 0), texture=None)
@@ -258,21 +242,20 @@ class ObjectTracker(ObjectTexture):
     def __init_from_data__(self, object_data):
         self.__init__(None)
         self.__track_id = object_data["track_id"]
-    
+
     def post_init_from_data(self, object_dict):
         self.__track_object = object_dict.get(self.__track_id)
-    
+
     def get_data(self):
         data = super().get_data()
         data.update(track_id=id(self.__track_object))
         return data
-    
+
     def update(self):
         super().update()
         if self.__track_object is None or not self.__track_object.alive():
             self.kill()
 
-    
     def draw(self, surface, lerp_amount=0, offset=(0, 0), rotation=0):
         if self.__track_object is None:
             return
