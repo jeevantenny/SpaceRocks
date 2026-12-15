@@ -6,6 +6,7 @@ from typing import Callable
 DEBUG_MODE = False
 PAUSE_ON_CRASH = False
 
+
 class Cheats():
     """
     ## Cheats

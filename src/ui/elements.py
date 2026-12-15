@@ -16,7 +16,8 @@ class UIElement:
         self._label = label
 
     @property
-    def size(self) -> pg.typing.Point: ...
+    def size(self) -> pg.typing.Point:
+        ...
 
     def get_label(self) -> str:
         return self._label
@@ -27,7 +28,8 @@ class UIElement:
     def update(self) -> None:
         pass
 
-    def render(self) -> pg.Surface | None: ...
+    def render(self) -> pg.Surface | None:
+        ...
 
 
 class ElementList:

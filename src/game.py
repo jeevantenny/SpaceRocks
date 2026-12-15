@@ -24,7 +24,7 @@ class GameEngine(EngineInterface):
     """
     This engine uses two game loops that run on two threads. The main thread runs with the framerate of the game and
     handles window management, rendering and event handling. The second thread runs with the game's tickrate of 20
-    TPS and handles user-input processing and game logic. 
+    TPS and handles user-input processing and game logic.
     """
 
     def __init__(self) -> None:
@@ -232,10 +232,12 @@ class GameEngine(EngineInterface):
 
         keyboard = self._input_interpreter.keyboard_mouse
 
-        if (keyboard.tap_keys[K_F11]
+        if (
+            keyboard.tap_keys[K_F11]
             and not keyboard.hold_keys[KMOD_CTRL]
             and not keyboard.hold_keys[KMOD_SHIFT]
-                and not keyboard.hold_keys[KMOD_ALT]):
+            and not keyboard.hold_keys[KMOD_ALT]
+        ):
             self.toggle_fullscreen()
 
         if debug.DEBUG_MODE and keyboard.hold_keys[KMOD_CTRL]:
@@ -344,7 +346,7 @@ class GameEngine(EngineInterface):
             self._state_stack.quit()
             data.save_settings()
 
-        except:
+        except BaseException:
             traceback.print_exc()
 
             misc.set_console_style(91, 1)

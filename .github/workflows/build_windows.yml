@@ -1,10 +1,16 @@
 name: Build Windows
 
 on:
+  workflow_run:
+    workflows: ["Syntax Check"]
+    types:
+        - completed
+
   push:
     branches: [ "main" ]
     paths:
       - "src/**"
+      - "*.py"
       - "assets/**"
       - "data/**"
 
@@ -12,6 +18,7 @@ on:
     branches: [ "main" ]
     paths:
       - "src/**"
+      - "*.py"
       - "assets/**"
       - "data/**"
 
@@ -32,7 +39,6 @@ jobs:
 
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
         pip install pyinstaller
         pip install -r requirements.txt
 

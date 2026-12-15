@@ -47,8 +47,9 @@ def load_level(name: str) -> LevelData:
     """
     Loads a level data json file as a LevelData object.
 
-    Raises FileNotFoundError if name is invalid.  
-    Raises LevelDataError if level data is missing required properties.
+    **Raises:**
+        **FileNotFoundError**: if name is invalid.
+        **LevelDataError**: if level data is missing required properties.
     """
 
     try:

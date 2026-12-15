@@ -386,15 +386,15 @@ class PlayLevel(Play):
     def __required_asteroid_density(self) -> int:
         "Required asteroid density based on the player's score. Used to determine wether to spawn more asteroids."
         asteroid_density = self._level_data.asteroid_density[0]
-        asteroid_density += (self._level_data.asteroid_density[1] -
-                             self._level_data.asteroid_density[0])*self.__get_increment_percent()
+        asteroid_density += (self._level_data.asteroid_density[1]
+                             - self._level_data.asteroid_density[0])*self.__get_increment_percent()
         return math.ceil(asteroid_density)
 
     def __get_asteroid_speed(self) -> float:
         "Gets a random speed for the asteroid based on the current level and the player's score."
         asteroid_speed = self._level_data.asteroid_speed[0]
-        asteroid_speed += (self._level_data.asteroid_speed[1] -
-                           self._level_data.asteroid_speed[0])*self.__get_increment_percent()
+        asteroid_speed += (self._level_data.asteroid_speed[1]
+                           - self._level_data.asteroid_speed[0])*self.__get_increment_percent()
         asteroid_speed = max(asteroid_speed + random.random()*4 - 2, 1)
         return asteroid_speed
 

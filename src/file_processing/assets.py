@@ -63,9 +63,13 @@ def load_texture_map(path: str, palette_swap_name: str | None = None) -> Texture
 
 
 @overload
-def palette_swap(texture: pg.Surface, load_swap_file: str) -> pg.Surface: ...
+def palette_swap(texture: pg.Surface, load_swap_file: str) -> pg.Surface:
+    ...
+
+
 @overload
-def palette_swap(texture: pg.Surface, swap_colors: dict[str, str]) -> pg.Surface: ...
+def palette_swap(texture: pg.Surface, swap_colors: dict[str, str]) -> pg.Surface:
+    ...
 
 
 def palette_swap(texture: pg.Surface, swap_colors: dict[str, str] | str) -> pg.Surface:

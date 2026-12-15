@@ -51,13 +51,16 @@ class TitleScreen(State):
                 self.prev_state.spaceship.userinput(inputs)
 
                 # The game will start once the player presses one of the controls
-                if (not inputs.keyboard_mouse.hold_keys[pg.KMOD_CTRL]
-                        and (inputs.check_input("select")
-                             or inputs.check_input("ship_forward")
-                             or inputs.check_input("shoot")
-                             or inputs.check_input("ship_left")
-                             or inputs.check_input("ship_right"))
-                    ):
+                if (
+                    not inputs.keyboard_mouse.hold_keys[pg.KMOD_CTRL]
+                    and (
+                        inputs.check_input("select")
+                        or inputs.check_input("ship_forward")
+                        or inputs.check_input("shoot")
+                        or inputs.check_input("ship_left")
+                        or inputs.check_input("ship_right")
+                    )
+                ):
                     self.__start_gameplay = True
                     self.title.set_effect("main_exit")
 

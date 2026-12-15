@@ -1,0 +1,42 @@
+name: Style Check
+
+on:
+  workflow_run:
+    workflows: ["Syntax Check"]
+    types:
+        - completed
+  push:
+    branches: main
+    paths:
+      - "src/**"
+      - "*.py"
+
+  pull_request:
+    branches: main
+    paths:
+      - "src/**"
+      - "*.py"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v3
+      with:
+        python-version: "3.13"
+
+    - name: Install dependencies
+      run: |
+        pip install flake8
+        pip install -r requirements.txt
+
+    - name: Check style with pycodestyle
+      run: |
+        python -m pycodestyle --ignore=E501,E226,W503 --exclude=.venv*,test*,debug.py .
+
