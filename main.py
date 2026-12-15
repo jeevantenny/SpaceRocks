@@ -1,6 +1,7 @@
 import sys
 import debug
 
+
 if __name__ == "__main__":
     sys.setrecursionlimit(200)
     if debug.Cheats.basic_engine:
